@@ -2,7 +2,7 @@
 
 Fork releases only. Upstream `@notrico/pi-fold` history is archived in [docs/upstream-changelog.md](docs/upstream-changelog.md).
 
-## 2.0.0
+## 1.2.0
 
 - OMP 19 support: OMP now rejects extensions importing upstream `@earendil-works/pi-tui`, which stopped this package from loading. The entrypoint probes `registerTranscriptPresenter`; when it exists, a transcript presenter folds each tool call into one row (`✓ read · src/main.ts`, `✗ bash · npm test · failed`) with the newest two output lines while it runs. The Pi implementation stays unchanged and is loaded only on hosts that still provide the old TUI.
 - `/fold on|off|toggle|status` switches `extensionRenderers.transcriptPresenters`, which the presenter needs. The extension pins it on only when nothing else configures it.
