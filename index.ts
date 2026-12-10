@@ -13,22 +13,26 @@ type PresenterSetting = {
 
 /** OMP 19 draws tool blocks itself; a presenter folds each one into a single row. */
 function registerOmpFold(pi: ExtensionAPI): void {
-  const setting = (pi.pi as unknown as { cfgExtensionTranscriptPresenters?: PresenterSetting }).cfgExtensionTranscriptPresenters;
-  const settings = (pi.pi as unknown as { settings?: unknown }).settings;
-  if (!setting || settings === undefined) return;
-  const current = () => setting.get(settings);
-  // Pin the default this extension needs. A configured value, from the user or an overlay, always wins.
-  if (!setting.isConfigured(settings)) setting.override(settings, true);
+  const host = pi.pi as unknown as { cfgExtensionTranscriptPresenters?: PresenterSetting; settings?: unknown };
+  const setting = host.cfgExtensionTranscriptPresenters;
+  if (!setting) return;
+  // Settings throw until a session initializes them, and the installer validates this factory without
+  // one. Pin the default the presenter needs only once a session owns them; a configured value wins.
+  pi.on("session_start", () => {
+    if (host.settings === undefined || setting.isConfigured(host.settings)) return;
+    setting.override(host.settings, true);
+  });
   pi.registerCommand("fold", {
     description: "Fold tool activity into one compact row per action: /fold [on|off|toggle|status]",
     handler: async (args, ctx) => {
       const action = (args ?? "").trim().toLowerCase();
-      if (action === "on" || action === "off" || action === "toggle") setting.override(settings, action === "toggle" ? !current() : action === "on");
-      else if (action && action !== "status") {
+      if (action === "on" || action === "off" || action === "toggle") {
+        setting.override(host.settings, action === "toggle" ? !setting.get(host.settings) : action === "on");
+      } else if (action && action !== "status") {
         ctx.ui.notify("Use /fold [on|off|toggle|status]", "info");
         return;
       }
-      ctx.ui.notify(`Pi Fold: ${current() ? "on" : "off"} — one compact row per tool action`, "info");
+      ctx.ui.notify(`Pi Fold: ${setting.get(host.settings) ? "on" : "off"} — one compact row per tool action`, "info");
     },
   });
   pi.registerTranscriptPresenter(block => presentToolBlock(block as ToolBlock));
