@@ -1,5 +1,6 @@
 import * as Tui from '@earendil-works/pi-tui';
 import { activityHeading, activityRow, cardContentWidth } from './display-card.ts';
+import { compactToolTarget as compactTarget, stripControlSequences } from './compact-target.ts';
 import { ompToolRowsSupported } from './runtime-compatibility.ts';
 
 /** One heading plus the newest output lines; the running action never grows past this. */
@@ -33,7 +34,6 @@ const isTextBlock = (block: unknown): block is TextBlock =>
 /** The window only shows the end of the output; never scan a large result in full. */
 const tailLimit = 8192;
 const tailCache = new WeakMap<object, string[]>();
-const targetCache = new WeakMap<object, string>();
 
 const tailTextOf = (result: ToolResult | undefined): string => {
   const blocks = result?.content ?? [];
@@ -72,23 +72,9 @@ const actionLinkPrefix = 'pi-fold:action/';
 let nextActionId = 0;
 const actionLinkClose = '\x1b]8;;\x07';
 const withActionLink = (row: string, url: string): string => row.trim().length > 0 ? `\x1b]8;id=omp-extension-link;${url}\x07${row}${actionLinkClose}` : row;
-const targetKeys = ['command', 'path', 'file_path', 'pattern', 'query', 'url', 'prompt'] as const;
-/** The one argument a reader recognizes the action by, in the order the built-ins name it. */
+/** The one argument a reader recognizes the action by, stripped with the host's own sanitizer. */
 export function compactToolTarget(args: ToolArgs): string {
-  if (!args) return '';
-  const cached = targetCache.get(args);
-  if (cached !== undefined) return cached;
-  let target = '';
-  for (const key of targetKeys) {
-    const value = args[key];
-    if (typeof value === 'string' && value.trim()) {
-      target = value.slice(0, 4096).replace(/\s+/g, ' ').trim().slice(0, 120);
-      if (target.includes('\x1b')) target = Tui.stripTerminalSequences?.(target) ?? target;
-      break;
-    }
-  }
-  targetCache.set(args, target);
-  return target;
+  return compactTarget(args, Tui.stripTerminalSequences ?? stripControlSequences);
 }
 
 export function compactToolRows(name: string, args: ToolArgs, result: ToolResult | undefined, partial: boolean, theme: RowTheme | undefined, width: number): string[] {

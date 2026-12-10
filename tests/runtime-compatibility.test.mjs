@@ -32,7 +32,7 @@ assert.equal(inspectRuntime(pi, {}, {}).state, 'unavailable');
 const fixture = mkdtempSync(path.join(tmpdir(), 'fold-missing-exports-'));
 try {
   mkdirSync(path.join(fixture, 'src'));
-  for (const file of ['index.ts', 'src/runtime-compatibility.ts', 'src/display-mode.ts', 'src/fold-command.ts', 'src/omp-tool-rows.ts', 'src/omp-thinking.ts', 'src/native-method-chain.ts', 'src/display-card.ts', 'src/display-line-cache.ts']) copyFileSync(new URL('../' + file, import.meta.url), path.join(fixture, file));
+  for (const file of ['index.ts', 'src/pi-entry.ts', 'src/omp19-rows.ts', 'src/compact-target.ts', 'src/action-intent.ts', 'src/runtime-compatibility.ts', 'src/display-mode.ts', 'src/fold-command.ts', 'src/omp-tool-rows.ts', 'src/omp-thinking.ts', 'src/native-method-chain.ts', 'src/display-card.ts', 'src/display-line-cache.ts']) copyFileSync(new URL('../' + file, import.meta.url), path.join(fixture, file));
   writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}');
   for (const name of ['pi-coding-agent', 'pi-tui']) {
     const folder = path.join(fixture, 'node_modules/@earendil-works', name); mkdirSync(folder, { recursive: true });

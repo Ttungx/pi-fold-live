@@ -101,6 +101,17 @@ Expansion depends on the terminal:
 
 Pi Fold never changes `tui.mouse`, `extensionRenderers.assistantText`, or `hideThinkingBlock`. Mouse capture has a reported Shift+wheel conflict in Herdr; do not enable it just to try this plugin. Actual Herdr click/scroll acceptance remains pending; the component playback and CLI startup checks do not prove mouse delivery.
 
+### OMP 19 and later
+
+OMP 19 replaced upstream `pi-tui` with its own reactive TUI and refuses any extension that imports the old package, so the component adapters above cannot load there. Pi Fold handles that itself: when the host offers `registerTranscriptPresenter`, it registers a transcript presenter instead, and the Pi-style implementation is never imported.
+
+- One row per tool call: `✓ read · src/main.ts`, `✗ bash · npm test · failed`, `▾ grep · TODO · running`. Running actions add the newest two output lines below the row.
+- The same plain-text and diff built-ins are compacted; interactive cards (`ask`, `task`, `todo`, `wait`) keep OMP's own rendering.
+- Rows come from OMP's own presenter support, so the setting `extensionRenderers.transcriptPresenters` must be on. Pi Fold pins it on when nothing else configures it; a value you set yourself always wins.
+- `/fold on`, `/fold off`, `/fold toggle` and `/fold status` switch that setting.
+
+Not available on OMP 19: the work strip, thinking folding, subagent cards, the live follow window, and prompt/skill folding. OMP 19 does not expose the seams those features patch; use `display.toolActivity` and `--hide-thinking` for the host's own versions.
+
 Automatic session-title language belongs to OMP, not this renderer. OMP 18.15 has no `title.language` setting, but it does discover a native `TITLE_SYSTEM.md` prompt override (project config first, then user config). Use that host facility for Chinese title instructions; Pi Fold does not generate titles or make extra model calls.
 
 ## Development

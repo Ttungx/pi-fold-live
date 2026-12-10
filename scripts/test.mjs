@@ -15,7 +15,7 @@ required.push('mixed-thinking.test.mjs', 'work-strip.test.mjs', 'work-strip-suba
 required.push('mixed-action-groups.test.mjs', 'action-group-preview.test.mjs');
 required.push('fullscreen-overlays.test.mjs', 'runtime-compatibility.test.mjs', 'compatibility-fallbacks.test.mjs');
 required.push('omp-tool-rows.test.mjs');
-required.push('changelog-watermark.test.mjs');
+required.push('changelog-watermark.test.mjs', 'omp19-rows.test.mjs');
 for (const name of required) {
   if (!fs.existsSync(path.join(directory, name))) throw new Error(`Missing required regression suite: ${name}`);
   const result = spawnSync(process.execPath, [path.join(directory, name)], { cwd: directory, env: process.env, stdio: 'inherit' });
