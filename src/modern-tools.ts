@@ -13,7 +13,7 @@ import { compactSubagent, subagentDecision, subagentTitle } from "./modern-subag
 import { groupIntent } from "./action-intent.ts";
 import { compactToolImages, installModernToolImages, type ToolImageView } from "./modern-tool-images.ts";
 
-const { Text, truncateToWidth } = Tui;
+const { Text, truncateToWidth, stripTerminalSequences } = Tui;
 const getLanguageFromPath = typeof Pi.getLanguageFromPath === "function" ? Pi.getLanguageFromPath : () => undefined;
 
 type Context = Parameters<NonNullable<ToolRenderers["renderCall"]>>[2];
@@ -515,10 +515,16 @@ export function registerModernTools(pi: ExtensionAPI, mode: DisplayMode, options
       return { handled: true };
     };
     const previewLines = 3;
+    // Keep the live window on the same safe text path as Pi's native shell result:
+    // strip terminal sequences first, then remove binary controls that could move the cursor.
+    const windowText = (text: string) => stripTerminalSequences(text)
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufff9-\ufffb]/g, "")
+      .replace(/\r/g, "")
+      .replace(/\t/g, "    ");
     const tailLines = (node: Node, width: number): string[] => {
       const text = (node.result?.content ?? [])
         .filter((block: any) => block.type === "text" && typeof block.text === "string")
-        .map((block: any) => block.text).join("\n").replace(/\r/g, "").slice(-8192);
+        .map((block: any) => windowText(block.text)).join("\n").slice(-8192);
       return text.split("\n").map(line => line.trimEnd()).filter(line => line.trim()).slice(-previewLines)
         .map(line => truncateToWidth(line, Math.max(1, width), "…"));
     };

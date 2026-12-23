@@ -56,6 +56,19 @@ try {
   assert.match(plain(first), /FORTIETH_LINE/, 'the newest line stays visible');
   assert.doesNotMatch(plain(first), /output-0/, 'the first line is not the one shown');
 
+  // 2b. Binary output and terminal sequences never reach the live window raw.
+  const dirty = ['\x1b[32;1mchat-sidebar\x1b[0m', 'preview-pin\x1b[2J\x1b]0;title\x07', 'Pc6f\x001.0.2\x08J8`\x0bY`K`Pej\x1f@S'].join(String.fromCharCode(10));
+  first.updateResult({ content: [{ type: 'text', text: dirty }], details: {}, isError: false }, true);
+  const rawDirty = first.render(120).join(String.fromCharCode(10));
+  const plainDirty = plain(first);
+  assert.ok(!rawDirty.includes('\x1b[32;1m'), 'input SGR does not reach the window');
+  assert.ok(!rawDirty.includes('\x1b[2J') && !rawDirty.includes('\x1b]0;'), 'input terminal controls are stripped');
+  assert.doesNotMatch(rawDirty, /[\x00-\x08\x0b\x0c\x0d\x0e-\x1a\x1c-\x1f]/, 'binary controls are removed');
+  assert.match(plainDirty, /chat-sidebar/);
+  assert.match(plainDirty, /Pc6f1\.0\.2J8`Y`K`Pej@S/, 'visible text from binary output stays readable');
+  assert.ok(body(first) <= maxWindowRows, 'sanitizing output keeps the window height fixed');
+  first.updateResult({ content: [{ type: 'text', text: longOutput }], details: {}, isError: false }, true);
+
   // 3. Completion does not collapse the window; the next action takes it over.
   const rowsBeforeCompletion = rows(first);
   complete('live-one', first, longOutput);
