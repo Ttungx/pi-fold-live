@@ -2,6 +2,11 @@
 
 Fork releases only. Upstream `@notrico/pi-fold` history is archived in [docs/upstream-changelog.md](docs/upstream-changelog.md).
 
+## 1.11.0.2
+
+- Add preview screenshots rendered from the Pi 1.11.0 TUI and a Simplified Chinese README (`README_zh.md`), with language links between both READMEs.
+- Remove fork framing from the opening README text and keep upstream notes at the end.
+
 ## 1.11.0.1
 
 - Adapt to Pi 1.11.0: modern Pi handles image placements under fullscreen overlays natively, so the legacy image guard applies only before Pi 1.6; padded OSC 133 prompt markers are still stripped.

@@ -1,6 +1,6 @@
 {
   "name": "pi-fold-live",
-  "version": "1.11.0.1",
+  "version": "1.11.0.2",
   "type": "module",
   "description": "Pi Fold Live: readable Pi transcripts with collapsible work, a live action that stays open, and native final replies",
   "license": "MIT",

@@ -1,14 +1,26 @@
 # Pi Fold Live
 
-Follow the work, read what is running, keep the answer plain.
+English | [简体中文](README_zh.md)
 
-A fork of [`@notrico/pi-fold`](https://github.com/rrrrrrrrrricoxi/pi-fold) that keeps the upstream transcript folding and changes two things:
+Follow the work, read what is running, keep the answer plain.
 
 - **The newest action gets a small live window.** While a tool call runs, one heading plus the last three output lines stay on screen; new output scrolls inside that fixed window instead of inflating a panel. A finished action keeps its window and folds into the work group only when the next action starts. Click the window for the full output; Ctrl+O still expands everything.
 - **Thinking is one row that keeps moving.** While the model is reasoning, the thinking row shows the newest recorded line and updates as the text streams. Consecutive segments do not fold and reopen; the row only folds when that thinking phase ends and the next action starts.
 - **Final replies render exactly as Pi renders them.** No filled background, no added padding rows, no gutter change. Questions, decisions, and unresolved errors still stay visible when the work above them folds.
 
-Everything else — the **Worked for …** strip, `/inspect`, thinking groups, codemode panes, subagent cards, prompt folding — is upstream behaviour.
+## Preview
+
+Live follow window while a command runs:
+
+![Live follow window](images/pi-fold-follow.png)
+
+Collapsed work strip and final reply:
+
+![Work strip and final reply](images/pi-fold-transcript.png)
+
+Expanded work area with a codemode action:
+
+![Expanded work area](images/pi-fold-work-pane.png)
 
 ## Install
 
@@ -21,8 +33,8 @@ pi install git:github.com/Ttungx/pi-fold-live
 Pin a release with a tag, and remove it with the same pinned source:
 
 ```sh
-pi install git:github.com/Ttungx/pi-fold-live@v1.11.0.1
-pi remove git:github.com/Ttungx/pi-fold-live@v1.11.0.1
+pi install git:github.com/Ttungx/pi-fold-live@v1.11.0.2
+pi remove git:github.com/Ttungx/pi-fold-live@v1.11.0.2
 ```
 
 Restart Pi, or run `/reload` when the session and its background work are idle.
@@ -128,6 +140,6 @@ Runtime modules live in `src/`, regression checks in `tests/`, preview and bench
 
 ## Upstream
 
-This fork is `@notrico/pi-fold` 3.1.0 plus the changes listed at the top. Read the upstream [renderer reference](docs/renderer-reference.md) for the folding model; it applies unchanged apart from the final-reply surface and `/fold follow`.
+This fork is `@notrico/pi-fold` 3.1.0 plus the changes listed at the top. Everything else — the **Worked for …** strip, `/inspect`, thinking groups, codemode panes, subagent cards, prompt folding — is upstream behaviour. Read the upstream [renderer reference](docs/renderer-reference.md) for the folding model; it applies unchanged apart from the final-reply surface and `/fold follow`.
 
 [MIT license](LICENSE) · [Report an issue](https://github.com/Ttungx/pi-fold-live/issues)
