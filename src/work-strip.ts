@@ -61,7 +61,7 @@ export interface WorkStripControls {
   setExpanded(open: boolean): boolean;
 }
 
-/** Pi 1.3 display seam. The native tree, transcript, execution and Fleet remain
+/** Pi 1.x display seam. The native tree, transcript, execution and Fleet remain
  * authoritative. Only chatContainer's rendered child list is projected. */
 export function registerWorkStrip(pi: ExtensionAPI, mode: DisplayMode, version?: string, unavailable?: (reason: string) => void): WorkStripControls {
   const owner = Symbol.for('compact-renderer:work-registration:v1'), shared = globalThis as any;

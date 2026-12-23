@@ -8,7 +8,7 @@ export function invalidateModernPrompt(component: any) {
   for (const child of Array.isArray(component?.children) ? component.children : []) if (typeof Markdown === "function" && child instanceof Markdown && typeof child.invalidate === "function") child.invalidate();
 }
 
-/** The transformer is public. This isolated Pi 1.3.0 seam supplies per-card
+/** The transformer is public. This isolated Pi 1.x seam supplies per-card
  * identity, cache invalidation, and mouse expansion, which the public hook lacks. */
 export function installModernPromptAdapter(hooks: {
   render(component: any, markdown: string, original: () => string[]): string[];

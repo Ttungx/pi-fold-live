@@ -7,7 +7,7 @@ const { Markdown, MouseRegion, Spacer, Text } = Tui;
 
 const thinkingComponentsSupported = [Markdown, MouseRegion, Spacer, Text].every(value => typeof value === 'function');
 
-/** Private Pi 1.3.0 seam: only pure hidden-thinking assistant containers qualify.
+/** Private Pi 1.x seam: only pure hidden-thinking assistant containers qualify.
  * Native Ctrl+T/per-run expansion and unknown component shapes always win. */
 export function hiddenThinkingShape(component: any, message: any): boolean {
   if (!thinkingComponentsSupported || component.lastMessage !== message || component.hideThinkingBlock !== true || !(component.thinkingVisibilityOverrides instanceof Map)) return false;

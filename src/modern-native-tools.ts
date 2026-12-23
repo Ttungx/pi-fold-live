@@ -42,7 +42,9 @@ export class NativeToolOwner {
   private error?: boolean;
   private shell = new Box(1, 1);
   private empty = new Container();
-  constructor(private name: string, private stock?: ToolRenderers) {}
+  private name: string;
+  private stock?: ToolRenderers;
+  constructor(name: string, stock?: ToolRenderers) { this.name = name; this.stock = stock; }
   context(context: Context, slot: "call" | "result") {
     return { ...context, state: this.state, lastComponent: slot === "call" ? this.call : this.result };
   }
@@ -74,7 +76,7 @@ export class NativeToolOwner {
   get clock() { return { startedAt: this.state.startedAt as number | undefined, endedAt: this.state.endedAt as number | undefined }; }
   adoptClock(clock: { startedAt?: number; endedAt?: number }) { this.state.startedAt ??= clock.startedAt; this.state.endedAt ??= clock.endedAt; }
   suspend() {
-    // Pi 1.3.0 render-utils ToolTimerState. Only clear a handle owned by this native state.
+    // Pi 1.x render-utils ToolTimerState. Only clear a handle owned by this native state.
     // Never inspect or mutate the host row's rendererState or extension execution timers.
     if (nativeToolsSupported && ["bash", "powershell", "codemode"].includes(this.name) && this.state.interval !== undefined) {
       const interval = this.state.interval;

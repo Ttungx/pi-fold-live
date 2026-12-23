@@ -162,5 +162,5 @@ try {
   assert.match(plain(unknown), /external attachment/);
   emit('session_tree'); assert.match(plain(nine), /Show more/); assert.equal(key('\r'), false);
   emit('session_shutdown'); assert.match(plain(nine), /Recorded row 9/); assert.equal(terminal.size, 0);
-  console.log('ordinary prompts: actual Pi 1.3.0 rendered-line threshold, exact excerpt/full source, native formatting, width changes, click/inspection, mode and lifecycle passed');
+  console.log(`ordinary prompts: actual Pi ${core.VERSION} rendered-line threshold, exact excerpt/full source, native formatting, width changes, click/inspection, mode and lifecycle passed`);
 } finally { dispose(); }

@@ -2,6 +2,13 @@
 
 Fork releases only. Upstream `@notrico/pi-fold` history is archived in [docs/upstream-changelog.md](docs/upstream-changelog.md).
 
+## 1.11.0.1
+
+- Adapt to Pi 1.11.0: modern Pi handles image placements under fullscreen overlays natively, so the legacy image guard applies only before Pi 1.6; padded OSC 133 prompt markers are still stripped.
+- Keep follow-window output sanitization and bound its scan to the newest output before stripping, so large results do not rescan every frame.
+- Update the development and compatibility runtime to Pi 1.11.0, cover Pi 1.11 notice settings in the reload fixture, and run the missing-export startup check with Node's native TypeScript stripping.
+- Versioning: the plugin version mirrors the supported Pi version plus a fourth plugin revision (`1.11.0.1`), with `piCompatibility` metadata recording the matching Pi version.
+
 ## 1.2.1
 
 - Sanitize the follow live window before rendering: strip terminal escape sequences and remove binary control characters from tool output, matching Pi's native shell renderer so raw binary or colored output cannot leave garbage around the editor.

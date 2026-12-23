@@ -36,7 +36,8 @@ export class PermissionDetailsViewport {
   private tokens = new Map<number, string>();
   private cached?: { key: string; rows: string[] };
   private readonly segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-  constructor(private parts: string[]) { this.length = parts.reduce((sum, part) => sum + part.length, 0); }
+  private parts: string[];
+  constructor(parts: string[]) { this.parts = parts; this.length = parts.reduce((sum, part) => sum + part.length, 0); }
   private slice(start: number, length: number) {
     let result = '';
     for (const part of this.parts) {
@@ -163,9 +164,19 @@ export class PermissionDialog implements Component {
   private width = 80;
   private settled = false;
   private pageSize = 8;
-  constructor(private request: Pick<PermissionPresentationRequest, 'action' | 'target' | 'reason' | 'details'>,
-    private theme: any, private redraw: () => void, private done: (allow: boolean) => void,
-    private availableRows: () => number = () => 24) {
+  private request: Pick<PermissionPresentationRequest, 'action' | 'target' | 'reason' | 'details'>;
+  private theme: any;
+  private redraw: () => void;
+  private done: (allow: boolean) => void;
+  private availableRows: () => number;
+  constructor(request: Pick<PermissionPresentationRequest, 'action' | 'target' | 'reason' | 'details'>,
+    theme: any, redraw: () => void, done: (allow: boolean) => void,
+    availableRows: () => number = () => 24) {
+    this.request = request;
+    this.theme = theme;
+    this.redraw = redraw;
+    this.done = done;
+    this.availableRows = availableRows;
     this.detailsViewport = new PermissionDetailsViewport([request.details, '\n\nFull action:\n', request.action,
       '\n\nFull target:\n', request.target, '\n\nFull reason:\n', request.reason]);
   }

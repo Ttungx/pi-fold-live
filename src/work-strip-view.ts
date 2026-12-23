@@ -66,7 +66,8 @@ export class WorkStripHeader {
   elapsedMs = 0;
   theme: any;
   private width = 0;
-  constructor(private changed: (mouse?: boolean) => void = () => {}) {}
+  private changed: (mouse?: boolean) => void;
+  constructor(changed: (mouse?: boolean) => void = () => {}) { this.changed = changed; }
   invalidate() {}
   toggle() { this.manual = true; this.open = !this.open; this.changed(true); }
   expand() { this.manual = true; this.open = true; this.changed(); }

@@ -221,7 +221,14 @@ function questionTitle(node: Node): string {
   return `Question · ${questionState(node)} · ${clean(node.result?.details?.question ?? node.args?.question)}${answer}`;
 }
 class DynamicComponent {
-  constructor(private draw: (width: number) => string[], private mouse?: (event: TuiMouseEvent) => TuiMouseEventResult | undefined, readonly owner?: Node) {}
+  private draw: (width: number) => string[];
+  private mouse?: (event: TuiMouseEvent) => TuiMouseEventResult | undefined;
+  readonly owner?: Node;
+  constructor(draw: (width: number) => string[], mouse?: (event: TuiMouseEvent) => TuiMouseEventResult | undefined, owner?: Node) {
+    this.draw = draw;
+    this.mouse = mouse;
+    this.owner = owner;
+  }
   render(width: number) { return this.draw(Math.max(1, width)); }
   handleMouse(event: TuiMouseEvent) { return this.mouse?.(event); }
   [hiddenSubagent]?: () => boolean;
@@ -522,9 +529,17 @@ export function registerModernTools(pi: ExtensionAPI, mode: DisplayMode, options
       .replace(/\r/g, "")
       .replace(/\t/g, "    ");
     const tailLines = (node: Node, width: number): string[] => {
-      const text = (node.result?.content ?? [])
-        .filter((block: any) => block.type === "text" && typeof block.text === "string")
-        .map((block: any) => windowText(block.text)).join("\n").slice(-8192);
+      // Read a bounded tail before stripping so large outputs do not rescan on every frame.
+      let text = "";
+      const blocks = node.result?.content ?? [];
+      for (let index = blocks.length - 1; index >= 0 && text.length < 32768; index--) {
+        const block = blocks[index];
+        if (block.type !== "text" || typeof block.text !== "string") continue;
+        const room = 32768 - text.length;
+        const piece = block.text.length > room ? block.text.slice(-room) : block.text;
+        text = text ? `${piece}\n${text}` : piece;
+      }
+      text = windowText(text).slice(-8192);
       return text.split("\n").map(line => line.trimEnd()).filter(line => line.trim()).slice(-previewLines)
         .map(line => truncateToWidth(line, Math.max(1, width), "…"));
     };

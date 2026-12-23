@@ -48,9 +48,8 @@ hooks.get('session_start')({}, {hasUI:true,ui:{notify(message){notices.push(mess
 if (notices.length !== 1) throw new Error('OMP startup must stay silent:\\n' + notices.join('\\n'));
 hooks.get('session_shutdown')();
 console.log('missing exports: native fallback');`);
-  // transform-types keeps the native ESM loader (so absent named exports stay absent) while
-  // allowing the TypeScript syntax the real feature modules use.
-  const result = spawnSync(process.execPath, ['--experimental-transform-types', path.join(fixture, 'check.mjs')], { encoding: 'utf8' });
+  // Native ESM loading keeps absent named exports absent; Node 22.19+ strips types by default.
+  const result = spawnSync(process.execPath, [path.join(fixture, 'check.mjs')], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr + result.stdout);
 } finally { rmSync(fixture, { recursive: true, force: true }); }
 console.log(`Pi ${core.VERSION}: capability probes, partial support and missing-export native startup passed`);

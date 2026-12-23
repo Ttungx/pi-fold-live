@@ -14,13 +14,13 @@ const metadata = await fetch(`${registry}/${packageName.replace('/', '%2f')}`, {
   if (!r.ok) throw new Error(`npm registry returned ${r.status}`);
   return r.json();
 });
-const version = selection === 'oldest' ? '1.3.0' : metadata['dist-tags']?.latest;
+const version = selection === 'oldest' ? '1.11.0' : metadata['dist-tags']?.latest;
 if (!metadata.versions?.[version]) throw new Error(`Pi ${version} is absent from registry metadata`);
 const installRoot = mkdtempSync(path.join(tmpdir(), 'pi-fold-compat-'));
 try {
   const manifest = { private: true, type: 'module', dependencies: {
     [packageName]: version,
-    'pi-subagents': '0.79.2',
+    'pi-subagents': '0.83.1',
     'pi-questions': 'latest',
     'pi-prompt-jump': '0.1.0',
   }};

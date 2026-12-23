@@ -2,7 +2,7 @@ import * as core from '@earendil-works/pi-coding-agent';
 import * as tui from '@earendil-works/pi-tui';
 
 /** Versions are evidence from CI, never a condition for enabling display features. */
-export const testedPiVersions = ['1.3.0', '1.4.0'] as const;
+export const testedPiVersions = ['1.11.0'] as const;
 const rendering = ['Markdown', 'matchesKey', 'truncateToWidth', 'visibleWidth', 'wrapTextWithAnsi'];
 const richText = ['getMarkdownTheme', 'highlightCode'];
 const panes = [...rendering, 'MouseRegion', 'Spacer', 'Text'];

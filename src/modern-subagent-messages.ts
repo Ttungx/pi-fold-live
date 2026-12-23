@@ -56,7 +56,7 @@ export function subagentMessageSummary(source: any, entry = false): Summary | un
   }
 }
 
-/** Pi 1.3 resolver seam. Keep each extension's original renderer as the fallback.
+/** Pi 1.x resolver seam. Keep each extension's original renderer as the fallback.
  * Registering another message renderer cannot delegate through Pi's first-match registry. */
 export function installSubagentMessageAdapter(wrap: (native: any, entry: boolean) => any, _version = VERSION): (() => void) | undefined {
   const proto = ExtensionRunner?.prototype as any;

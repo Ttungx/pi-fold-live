@@ -44,7 +44,14 @@ export class ToolPane {
   private preserveFocusLayout = false;
   // Instrumentation also makes the large-output contract testable without wall-clock assertions.
   paintedRows = 0;
-  constructor(public actions: PaneAction[], public title: string, private height = () => 12) {}
+  actions: PaneAction[];
+  title: string;
+  private height: () => number;
+  constructor(actions: PaneAction[], title: string, height = () => 12) {
+    this.actions = actions;
+    this.title = title;
+    this.height = height;
+  }
   private get directDetails() { return this.directContent || this.itemName === "action" && this.actions.length === 1; }
   reset() { this.preserveFocusLayout = false; this.anchor = Math.min(this.anchor, Math.max(0, this.actions.length - 1)); this.key = ""; this.rows = []; this.iterator = undefined; this.done = false; this.actionRows.clear(); this.detailsRows.clear(); this.rowKinds.clear(); }
   collapse() { this.open = false; this.focused = false; this.selected = 0; this.anchor = 0; this.offset = 0; this.expanded.clear(); this.detailsExpanded.clear(); this.detailsFocused = false; this.reset(); }

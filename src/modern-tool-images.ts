@@ -9,7 +9,7 @@ const { getCapabilities, Image, imageFallback, truncateToWidth } = Tui;
 export const compactToolImages = Symbol.for("compact-renderer:tool-images:v1");
 export type ToolImageView = { open: boolean; count: number; bodyIndent: number; source?: string; theme?: any };
 
-/** Pi 1.3.0 appends images outside renderShell:self. Borrow those same native
+/** Pi 1.x appends images outside renderShell:self. Borrow those same native
  * objects during render only; never change image sources, settings or ownership. */
 export function installModernToolImages(_version = VERSION): (() => void) | undefined {
   const proto = ToolExecutionComponent?.prototype as any;

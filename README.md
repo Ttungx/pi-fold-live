@@ -12,7 +12,7 @@ Everything else — the **Worked for …** strip, `/inspect`, thinking groups, c
 
 ## Install
 
-Tested with **Pi 1.4.0** and **Node.js 22.19.0 or later**. This fork is distributed through git only; it is not published to npm.
+Tested with **Pi 1.11.0** and **Node.js 22.19.0 or later**. Plugin versions follow the supported Pi version with a fourth plugin revision: `1.11.0.1` targets Pi `1.11.0`, and the final number tracks fixes to this plugin. This fork is distributed through git only; it is not published to npm.
 
 ```sh
 pi install git:github.com/Ttungx/pi-fold-live
@@ -21,8 +21,8 @@ pi install git:github.com/Ttungx/pi-fold-live
 Pin a release with a tag, and remove it with the same pinned source:
 
 ```sh
-pi install git:github.com/Ttungx/pi-fold-live@v1.1.1
-pi remove git:github.com/Ttungx/pi-fold-live@v1.1.1
+pi install git:github.com/Ttungx/pi-fold-live@v1.11.0.1
+pi remove git:github.com/Ttungx/pi-fold-live@v1.11.0.1
 ```
 
 Restart Pi, or run `/reload` when the session and its background work are idle.

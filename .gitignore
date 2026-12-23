@@ -5,3 +5,4 @@ node_modules/
 *.log
 HANDOFF-pi-fold.md
 .ablation-results.jsonl
+AGENTS.md

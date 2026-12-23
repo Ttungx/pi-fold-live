@@ -59,7 +59,12 @@ const create = item => {
 const display = {
   sessionManager: recorded, session: {}, ui, renderer: undefined,
   chatContainer: new tui.Container(), pendingTools: new Map(), outputPad: 0, toolOutputExpanded: false,
-  settingsManager: { getShowCacheMissNotices: () => false, getShowImages: () => true, getImageWidthCells: () => 60 },
+  settingsManager: {
+    getShowCacheMissNotices: () => false,
+    getNotices: () => ({ cacheMisses: false, cacheWarming: false, compactionCosts: false, reasoningDrops: false }),
+    getShowImages: () => true,
+    getImageWidthCells: () => 60,
+  },
   addMessageToChat() {},
   getRegisteredToolDefinition(name) { return resolver(name, () => original(name)); },
   renderSessionEntries: core.InteractiveMode.prototype.renderSessionEntries,

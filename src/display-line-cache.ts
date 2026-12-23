@@ -4,7 +4,12 @@
 export class DisplayLineCache {
   private entries = new Map<string, string>();
   chargedBytes = 0;
-  constructor(private budget = 2 * 1024 * 1024, private maxEntries = 4096) {}
+  private budget: number;
+  private maxEntries: number;
+  constructor(budget = 2 * 1024 * 1024, maxEntries = 4096) {
+    this.budget = budget;
+    this.maxEntries = maxEntries;
+  }
   clear() { this.entries.clear(); this.chargedBytes = 0; }
   private charge(key: string, value: string) { return 2 * (key.length + value.length) + 128; }
   get(key: string, render: () => string): string {

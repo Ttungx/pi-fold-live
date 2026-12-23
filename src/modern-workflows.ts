@@ -50,7 +50,14 @@ export class WorkflowPane {
   theme?: any;
   private rows: string[] = []; private iterator?: Iterator<string>; private done = false;
   private width = 0; private themeKey = ''; private lastWidth = 0; private lastHeight = 0; private lastBodyHeight = 0; private lastMore = false;
-  constructor(readonly source: string, readonly summary: string, private release: () => void = () => {}) {}
+  readonly source: string;
+  readonly summary: string;
+  private release: () => void;
+  constructor(source: string, summary: string, release: () => void = () => {}) {
+    this.source = source;
+    this.summary = summary;
+    this.release = release;
+  }
   collapse() { this.open = false; this.focused = false; this.offset = 0; this.invalidate(); }
   invalidate() { this.rows = []; this.iterator = undefined; this.done = false; this.width = 0; }
   handle(data: string) {
@@ -105,7 +112,7 @@ export class WorkflowPane {
 type Card = { id: number; component: any; sources: string[]; fences: WorkflowFence[][]; panes: Map<string, WorkflowPane>; displays: Map<any, InstanceType<typeof Container>> };
 
 /** The public Markdown transformer cannot return components or identify a card.
- * This isolated 1.3.0 seam substitutes display children only during native render.
+ * This isolated 1.x seam substitutes display children only during native render.
  * Native messages, Markdown sources, updateContent, and execution remain untouched. */
 export function registerModernWorkflows(pi: ExtensionAPI, mode: DisplayMode, _version = VERSION): () => void {
   const owner = Symbol.for('compact-renderer:workflow-registration:v1'), shared = globalThis as any;

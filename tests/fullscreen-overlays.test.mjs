@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadAgent, loadSource, tui, tuiRoot } from './test-runtime.mjs';
+import { core, loadAgent, loadSource, tui, tuiRoot } from './test-runtime.mjs';
 
 const { installFullscreenOverlayGuard } = await loadSource('fullscreen-overlays.ts');
 const { encodeKitty, registerKittyImageMetadata, isImageLine } = await import(
@@ -30,13 +30,21 @@ function fixture() {
   return { screen, lines, paint, open };
 }
 
-// Reproduce the native failure: the anchor row bypasses text compositing, and
-// the unchanged Kitty placement remains over subsequent overlay rows.
+// Pi 1.6+ handles image placements under overlays natively; older hosts keep
+// the original failure that the compatibility guard still repairs.
+const nativeOverlayImages = !/^1\.(?:[0-5])(?:\.|$)/.test(core.VERSION);
 const stock = fixture();
 stock.paint(); stock.open();
-assert.ok(!stock.paint().includes(deletion), 'stock does not remove the unchanged image placement');
-assert.ok(isImageLine(stock.screen.getScreenLines()[2]), 'stock retains the image anchor inside the overlay');
-assert.ok(!stock.screen.getScreenLines()[2].includes('│'), 'stock loses the anchor-row border');
+const stockOpened = stock.paint();
+if (nativeOverlayImages) {
+  assert.ok(stockOpened.includes(deletion), 'native Pi removes intersecting image placements under an overlay');
+  assert.ok(!isImageLine(stock.screen.getScreenLines()[2]), 'native Pi removes the covered image anchor');
+  assert.ok(stock.screen.getScreenLines()[2].includes('│'), 'native Pi keeps the anchor-row border');
+} else {
+  assert.ok(!stockOpened.includes(deletion), 'legacy Pi does not remove the unchanged image placement');
+  assert.ok(isImageLine(stock.screen.getScreenLines()[2]), 'legacy Pi retains the image anchor inside the overlay');
+  assert.ok(!stock.screen.getScreenLines()[2].includes('│'), 'legacy Pi loses the anchor-row border');
+}
 
 const guarded = fixture();
 guarded.paint();
@@ -49,7 +57,12 @@ try {
   assert.ok(!guarded.paint().includes(deletion), 'no visible overlay leaves image placements intact');
   assert.deepEqual(guarded.screen.getScreenLines(), initialFrame, 'no overlay preserves the native frame');
   const unrelated = fixture(); unrelated.open(); unrelated.paint();
-  assert.ok(isImageLine(unrelated.screen.getScreenLines()[2]), 'another terminal keeps its native image behavior');
+  if (nativeOverlayImages) {
+    assert.ok(!isImageLine(unrelated.screen.getScreenLines()[2]), 'another terminal keeps native overlay image handling');
+    assert.ok(unrelated.screen.getScreenLines()[2].includes('│'), 'native overlay border survives on another terminal');
+  } else {
+    assert.ok(isImageLine(unrelated.screen.getScreenLines()[2]), 'another terminal keeps its native image behavior');
+  }
   const overlay = guarded.open();
   const opened = guarded.paint();
   assert.ok(opened.includes(deletion), 'opening an overlay deletes existing Kitty placements');
@@ -75,7 +88,7 @@ try {
   cleanup(); cleanup();
   assert.equal(guarded.screen.compositeOverlays, original, 'cleanup restores native compositing');
   guarded.open(); guarded.paint();
-  assert.ok(isImageLine(guarded.screen.getScreenLines()[2]), 'cleanup returns image handling to native behavior');
+  assert.equal(isImageLine(guarded.screen.getScreenLines()[2]), !nativeOverlayImages, 'cleanup returns image handling to native behavior');
 } finally { cleanup(); }
 
 // Widget factories receive the stable native Proxy rather than the renderer.
@@ -91,7 +104,7 @@ try {
 } finally { proxyCleanup(); }
 assert.equal(proxied.screen.compositeOverlays, proxyOriginal, 'Proxy cleanup restores the actual renderer method');
 proxied.paint();
-assert.ok(proxied.screen.getScreenLines().some(isImageLine), 'Proxy cleanup restores native image handling');
+assert.equal(proxied.screen.getScreenLines().some(isImageLine), !nativeOverlayImages, 'Proxy cleanup restores native image handling');
 
 for (const protocol of [null, 'iterm2']) {
   const fallback = fixture();
@@ -99,7 +112,7 @@ for (const protocol of [null, 'iterm2']) {
   const dispose = installFullscreenOverlayGuard(fallback.screen);
   try {
     fallback.open(); fallback.paint();
-    assert.ok(isImageLine(fallback.screen.getScreenLines()[2]), 'other protocols preserve native compositing');
+    assert.equal(isImageLine(fallback.screen.getScreenLines()[2]), !nativeOverlayImages, 'other protocols preserve native compositing');
   } finally { dispose?.(); }
 }
 for (const overrides of [
@@ -138,6 +151,22 @@ try {
   assert.match(switchProxy.compositeOverlays(row, 40, 12)[0], /\x1b\]133;/, 'switching back retains regular-mode prompt markers');
 } finally { cleanupSwitch(); }
 assert.equal(switched.screen.compositeOverlays, switchedOriginal, 'cleanup detaches even after switching back to regular mode');
+
+if (nativeOverlayImages) {
+  // Explicit legacy version keeps the old image suppression behavior available.
+  const legacy = fixture();
+  legacy.paint();
+  const legacyCleanup = installFullscreenOverlayGuard(legacy.screen, '1.4.0');
+  try {
+    const overlay = legacy.open();
+    assert.ok(legacy.paint().includes(deletion), 'legacy guard deletes existing placements under an overlay');
+    assert.ok(!legacy.screen.getScreenLines().some(isImageLine), 'legacy guard suppresses image anchors while an overlay is visible');
+    overlay.hide();
+    const closed = legacy.paint();
+    assert.match(closed, /\x1b_Ga=p,q=2,/, 'legacy guard restores cached placements after closing');
+    assert.doesNotMatch(closed, /\x1b_Ga=T,/, 'legacy guard does not upload image data again');
+  } finally { legacyCleanup(); }
+}
 
 // Fullscreen Pi strips zone markers only at column zero. Layout padding leaves
 // A/B/C in actual terminal writes, where they can erase complete overlay rows.

@@ -12,7 +12,7 @@ const { Container, Markdown, MouseRegion, Spacer, Text, matchesKey, stripTermina
 type Card = { skill: any; user?: any; gap?: any; detachGap?: () => void; headerEnd?: number; userStart?: number; userHeight?: number; body?: InstanceType<typeof Markdown>; bodyKey?: string; bodyTheme?: any };
 const startZone = '\x1b]133;A\x07', endZone = '\x1b]133;B\x07\x1b]133;C\x07';
 
-/** Pi 1.3 creates a native skill and optional user row from one user envelope.
+/** Pi 1.x creates a native skill and optional user row from one user envelope.
  * Keep those identities and inputs; combine only their rendered presentation. */
 export function registerModernSkillPrompts(pi: ExtensionAPI, mode: DisplayMode, _version = VERSION): () => void {
   const owner = Symbol.for('compact-renderer:skill-prompts:v1'), shared = globalThis as any;

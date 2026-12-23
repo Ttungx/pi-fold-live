@@ -11,7 +11,7 @@ type Choice = { id: string; kind: string; label: string; focus(): void };
 type Target = (component: Component) => boolean;
 const children = (component: any): Component[] => [...(Array.isArray(component?.[projectedChildren]) ? component[projectedChildren] : Array.isArray(component?.children) ? component.children : []), ...(component?.child && typeof component.child.render === 'function' ? [component.child] : [])];
 
-/** Pi 1.3 viewport seam. Read the mounted tree; never replace its layout/root. */
+/** Pi 1.x viewport seam. Read the mounted tree; never replace its layout/root. */
 export function revealInspection(tui: any, target: Target, version?: string): boolean {
   if (typeof isViewportTUI !== 'function' || typeof ScrollView !== 'function' || !tui || !isViewportTUI(tui) || typeof tui.getMountedRoots !== 'function') return false;
   const scrolls: NativeScrollView[] = [], seen = new Set<Component>();

@@ -113,7 +113,7 @@ export function registerModernPrompts(pi: ExtensionAPI, mode: DisplayMode): () =
         card.controlStart = before.length;
         card.controlEnd = before.length + controlLines.length;
         // Keep the native prompt-zone markers on the first/last padding rows.
-        // Pi 1.3.0 supplies one padding row at each end of user Markdown.
+        // Pi 1.x supplies one padding row at each end of user Markdown.
         return [...before, ...controlLines, ...(excerpts ? [gap, ...excerpts.ending] : []), ...lines.slice(-padding)];
       }
       if (!card) { card = { component, original: markdown, name, open: false, eligible: true, revision: -1 }; cards.set(component, card); }

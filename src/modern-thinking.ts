@@ -73,7 +73,18 @@ export class ModernThinkingGroups {
   private replaying = false;
   private layouts = new WeakMap<object, { width: number; height: number }>();
   focused = false;
-  constructor(private enabled: () => boolean, private theme: () => any, private focus: (inspection?: { target: (component: any) => boolean; label: string }) => void, private inspectionEnded: () => void = () => {}, private follow: () => boolean = () => false) {}
+  private enabled: () => boolean;
+  private theme: () => any;
+  private focus: (inspection?: { target: (component: any) => boolean; label: string }) => void;
+  private inspectionEnded: () => void;
+  private follow: () => boolean;
+  constructor(enabled: () => boolean, theme: () => any, focus: (inspection?: { target: (component: any) => boolean; label: string }) => void, inspectionEnded: () => void = () => {}, follow: () => boolean = () => false) {
+    this.enabled = enabled;
+    this.theme = theme;
+    this.focus = focus;
+    this.inspectionEnded = inspectionEnded;
+    this.follow = follow;
+  }
   clear() { this.records = []; this.followPhase = false; this.aliases = new WeakMap(); this.components = new WeakMap(); this.boundaries = new WeakSet(); this.layouts = new WeakMap(); this.live = undefined; this.groups = []; this.selected = undefined; this.focused = false; this.dirty = true; this.epoch++; }
   rebuild(entries: readonly any[]) {
     this.clear();

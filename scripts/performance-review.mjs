@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Synthetic layout benchmark for the native Pi 1.3.0 tool renderer and Pi Fold.
+// Synthetic layout benchmark for the native Pi 1.11.0 tool renderer and Pi Fold.
 // It never runs an agent, model, tool, shell command, or network request.
 import os from 'node:os';
 import path from 'node:path';
@@ -40,7 +40,7 @@ function options(argv) {
   return result;
 }
 const config = options(process.argv.slice(2));
-if (VERSION !== '1.3.0') throw new Error(`Expected native Pi 1.3.0, found ${VERSION}; set PI_RUNTIME to the pinned runtime.`);
+if (VERSION !== '1.11.0') throw new Error(`Expected native Pi 1.11.0, found ${VERSION}; set PI_RUNTIME to the pinned runtime.`);
 
 const hooks = new Map(), bus = new Map();
 let resolveRenderer;

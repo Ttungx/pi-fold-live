@@ -15,7 +15,8 @@ export class CodePane {
   private partial = false; private isError = false; private durationMs?: number;
   private revision = -1;
   paintedRows = 0;
-  constructor(private height: () => number) {}
+  private height: () => number;
+  constructor(height: () => number) { this.height = height; }
   get duration() { return this.durationMs; }
   get clock() { return { startedAt: this.startedAt, endedAt: this.endedAt }; }
   adoptClock(clock: { startedAt?: number; endedAt?: number }) { this.startedAt ??= clock.startedAt; this.endedAt ??= clock.endedAt; }
